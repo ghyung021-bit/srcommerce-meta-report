@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메타 광고 리포트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="title">
+      <h1 id="title">메타 광고 리포트</h1>
+      <div class="sub" id="sub">데이터를 불러오는 중입니다…</div>
+    </div>
+    <div class="controls">
+      <div class="presets" id="presets"></div>
+      <div class="custom" id="custom" hidden>
+        <input type="date" id="from"> <span>~</span> <input type="date" id="to">
+        <button class="btn" id="apply">적용</button>
+      </div>
+      <select id="productFilter" class="select" title="제품 필터"></select>
+      <button class="btn" id="csv">CSV 다운로드</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<div id="sampleBanner" class="banner" hidden>지금 보이는 숫자는 <b>샘플 데이터</b>입니다. 메타 API를 연결해 첫 수집이 끝나면 실제 데이터로 바뀝니다.</div>
+<main id="main"><div class="loading">데이터를 불러오는 중입니다…</div></main>
+<footer class="foot" id="foot"></footer>
+<div id="tip" class="tip" hidden></div>
+<script src="assets/app.js"></script>
+</body>
+</html>
