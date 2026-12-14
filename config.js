@@ -3,9 +3,9 @@ window.REPORT_CONFIG = {
   title: "에스알커머스 메타 광고 리포트",
   brand: "에스알커머스",
 
-  // 제품명: 광고세트명을 sep로 나눈 index번째 칸 (0부터 셈)
-  //   "#링크_보나쉬 발열조끼_리타겟" → ["#링크", "보나쉬 발열조끼", "리타겟"] → index 1 = "보나쉬 발열조끼"
-  product: { sep: "_", index: 1, fallback: "기타" },
+  // 제품명: 캠페인명(from: "campaign") 또는 광고세트명(from: "adset")을 sep로 나눈 index번째 칸
+  //   index -1 = 마지막 칸.  "#링크_보나쉬 발열조끼" → "보나쉬 발열조끼",  "0723_방수팩" → "방수팩"
+  product: { from: "campaign", sep: "_", index: -1, fallback: "기타" },
 
   // 행사명: 캠페인명에 아래 단어가 들어 있으면 그 행사로 묶고, 없으면 fallback
   event: {
