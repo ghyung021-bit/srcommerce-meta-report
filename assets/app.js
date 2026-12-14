@@ -58,9 +58,12 @@
   }
 
   /* ---------- 이름 규칙 ---------- */
-  function productOf(adsetName) {
+  function productOf(adsetName, campaignName) {
     const p = CFG.product || {};
-    const part = String(adsetName || "").split(p.sep ?? "_")[p.index ?? 1];
+    const src = p.from === "adset" ? adsetName : campaignName;
+    const parts = String(src || "").split(p.sep ?? "_");
+    const i = p.index ?? -1;
+    const part = i < 0 ? parts[parts.length + i] : parts[i];
     return (part || "").trim() || p.fallback || "기타";
   }
   function eventOf(campaignName) {
@@ -99,12 +102,12 @@
     D.daily = D.daily || []; D.age_gender = D.age_gender || []; D.placement = D.placement || [];
     D.ads = D.ads || {}; D.adsets = D.adsets || {}; D.campaigns = D.campaigns || {}; D.meta = D.meta || {};
     for (const r of D.daily) {
-      r.product = productOf(r.adset);
+      r.product = productOf(r.adset, r.campaign);
       r.event = eventOf(r.campaign);
     }
     D.productOfAdset = {};
     for (const r of D.daily) D.productOfAdset[r.adset_id] = r.product;
-    for (const [id, a] of Object.entries(D.adsets)) if (!D.productOfAdset[id]) D.productOfAdset[id] = productOf(a.name);
+    for (const [id, a] of Object.entries(D.adsets)) if (!D.productOfAdset[id]) D.productOfAdset[id] = productOf(a.name, D.campaigns[a.campaign_id]?.name);
     D.first = D.daily[0]?.date || D.meta.first_date;
     D.last = D.daily.length ? D.daily[D.daily.length - 1].date : D.meta.last_date;
   }
@@ -424,7 +427,7 @@
     const top = [...prods].sort((a, b) => b.spend - a.spend).slice(0, 3).map((p) => p.name);
     const colors = [BLUE, ORANGE, AQUA];
     $("#main").innerHTML = `
-      ${card("제품별 성과", `제품명은 광고세트명의 ${(CFG.product?.index ?? 1) + 1}번째 칸에서 가져옵니다 (예: #링크_<b>보나쉬 발열조끼</b>) · ROAS 변화는 이전 같은 길이 기간 대비`, table("prods", cols("제품"), prods, { totalRow: { name: "합계", ...T, share: 1 } }))}
+      ${card("제품별 성과", `제품명은 ${CFG.product?.from === "adset" ? "광고세트명" : "캠페인명"}에서 가져옵니다 (예: #링크_<b>보나쉬 발열조끼</b>, 0723_<b>방수팩</b>) · ROAS 변화는 이전 같은 길이 기간 대비`, table("prods", cols("제품"), prods, { totalRow: { name: "합계", ...T, share: 1 } }))}
       <div style="height:16px"></div>
       ${card("제품별 일별 구매 매출", "광고비 상위 3개 제품", `<div class="legend">${top.map((n, i) => `<span><i class="line" style="background:${colors[i]}"></i>${esc(n)}</span>`).join("")}</div><div class="chart-box"><canvas id="cProd"></canvas></div>`)}
       <div style="height:16px"></div>
@@ -569,7 +572,8 @@
     const all = byProduct(D.daily);
     const cur = inRange(all, from, to), prev = inRange(all, pf, pt);
     const n = daysBetween(from, to);
-    $("#sub").innerHTML = `${esc(D.meta.account_name || CFG.brand || "")} · <b>${from} ~ ${to}</b> (${n}일) · 비교: ${pf} ~ ${pt} · 데이터 갱신 ${esc(D.meta.updated_at || "–")}`;
+    const acctName = /^\d+$/.test(D.meta.account_name || "") ? (CFG.brand || D.meta.account_name) : (D.meta.account_name || CFG.brand || "");
+    $("#sub").innerHTML = `${esc(acctName)} · <b>${from} ~ ${to}</b> (${n}일) · 비교: ${pf} ~ ${pt} · 데이터 갱신 ${esc(D.meta.updated_at || "–")}`;
     $("#presets").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === S.preset));
     $("#tabs").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === S.tab));
     $("#custom").hidden = S.preset !== "custom";
